@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Квест ОБЖ: Один дома — экстренные ситуации (пошагово)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            color: #f0f3f8;
+            padding: 20px;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 24px 28px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,215,150,0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #FFD966, #FFA559);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .sub {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 30px;
+            opacity: 0.85;
+            font-size: 1.05rem;
+        }
+
+        .score-panel {
+            background: #00000066;
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+            border: 1px solid #ffcd9470;
+        }
+
+        .score-box {
+            background: #2e4a3e;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.6rem;
+            color: #FFE5B4;
+        }
+
+        .rank-box {
+            background: #1f3a3f;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .reset-btn {
+            background: #bc6f2c;
+            border: none;
+            padding: 8px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #e6892e;
+            transform: scale(1.02);
+        }
+
+        /* Карточка комнаты */
+        .room-card {
+            background: #1e2b32e0;
+            border-radius: 40px;
+            margin-bottom: 45px;
+            padding: 20px 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            border-left: 8px solid #FFA559;
+        }
+
+        .room-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px dashed #ffb34770;
+            padding-bottom: 8px;
+        }
+
+        .question {
+            background: #0f1c22cc;
+            border-radius: 32px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            transition: 0.1s;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 18px;
+            display: flex;
+            gap: 12px;
+            align-items: baseline;
+        }
+
+        .q-num {
+            background: #ff914d;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .option-btn {
+            background: #2c3e2faa;
+            padding: 10px 22px;
+            border-radius: 60px;
+            border: 1px solid #ffcd94;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.1s linear;
+            font-size: 0.95rem;
+            flex: 1 1 auto;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .option-btn:hover:not(.disabled-opt) {
+            background: #ff9f4a;
+            color: #0e1a1c;
+            transform: scale(0.97);
+            border-color: white;
+        }
+
+        /* подсветка правильных/неправильных ответов */
+        .option-correct {
+            background: #2a7a3b !important;
+            border-color: #a0ffb0 !important;
+            color: white !important;
+            box-shadow: 0 0 0 2px #82ff94;
+        }
+
+        .option-wrong {
+            background: #a13a3a !important;
+            border-color: #ffaeae !important;
+            color: #ffe0e0 !important;
+            text-decoration: line-through;
+            box-shadow: 0 0 0 2px #ff7878;
+        }
+
+        .disabled-opt {
+            cursor: default;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        /* Кнопка следующей комнаты */
+        .next-room-btn {
+            display: block;
+            width: 100%;
+            background: #f09b42;
+            border: none;
+            padding: 14px 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 60px;
+            margin: 20px 0 10px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #1f2c1d;
+            text-align: center;
+        }
+
+        .next-room-btn:hover {
+            background: #ffb45e;
+            transform: scale(1.01);
+        }
+
+        /* Модальное окно результатов */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1e2c2f;
+            border-radius: 60px;
+            max-width: 500px;
+            width: 90%;
+            padding: 32px 28px;
+            text-align: center;
+            border: 2px solid #ffbf6e;
+            box-shadow: 0 20px 40px black;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .modal-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 16px;
+        }
+
+        .modal-content p {
+            font-size: 1.3rem;
+            margin: 12px 0;
+        }
+
+        .modal-btn {
+            background: #ffa047;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 18px; }
+            .room-title { font-size: 1.5rem; }
+            .option-btn { padding: 8px 12px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏠 КВЕСТ «ОДИН ДОМА»</h1>
+    <div class="sub">⚡ Пошаговое прохождение: отвечай на все вопросы в комнате → открывается следующая ⚡</div>
+
+    <div class="score-panel">
+        <span>🔥 Текущие баллы:</span>
+        <span class="score-box" id="totalScoreDisplay">0 / 0</span>
+        <span class="rank-box" id="rankDisplay">Новичок</span>
+        <button class="reset-btn" id="resetBtn">⟳ Сбросить всё</button>
+    </div>
+
+    <div id="roomsContainer"></div>
+    <footer>✅ После ответа на вопрос он сразу подсвечивается: зелёный — верно, красный — ошибка. Чтобы перейти в следующую комнату, ответь на все вопросы текущей.</footer>
+</div>
+
+<div id="resultModal" class="modal">
+    <div class="modal-content">
+        <h2>🏆 КВЕСТ ЗАВЕРШЁН 🏆</h2>
+        <p id="modalScoreText">Набрано баллов: </p>
+        <p id="modalRankText">Ваше звание: </p>
+        <button class="modal-btn" id="closeModalBtn">Пройти заново (сброс)</button>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ДАННЫЕ КВЕСТА (комнаты + вопросы)
+    // --------------------------------------------------------------
+    const questData = [
+        {
+            id: 0,
+            name: "🔥 Комната 1: ПОЖАР",
+            icon: "🔥",
+            questions: [
+                { text: "Проснулся от запаха дыма, горит в зале. Кому звонить в первую очередь?", options: ["Родителям (0)", "112 / 101 — служба спасения", "Другу в соцсетях"], correctIndex: 1 },
+                { text: "Что сделать для защиты дыхания, пока выбираешься?", options: ["Бежать без защиты", "Намочить ткань (футболку) и дышать через неё", "Задержать дыхание до выхода"], correctIndex: 1 },
+                { text: "Окно в комнате открыто, дым уходит. Что делать с окном?", options: ["Закрыть — чтобы не притягивать кислород к огню", "Оставить открытым, пусть дым выходит", "Высунуться и кричать"], correctIndex: 0 },
+                { text: "Какие вещи взять с собой перед выходом?", options: ["Телефон, ключи, документы", "Игровую приставку / ноутбук", "Ничего, бежать сразу"], correctIndex: 0 },
+                { text: "Под кроватью мяукает кошка. Как поступить?", options: ["Быстро вытащить, завернуть в мокрую ткань, бежать с ней", "Выгнать криком", "Оставить, спасать себя"], correctIndex: 0 },
+                { text: "Ты на 7-м этаже. Как спускаться?", options: ["На лифте", "По лестнице, пригнувшись", "Через балкон соседей"], correctIndex: 1 },
+                { text: "Нужно ли предупредить соседей о пожаре?", options: ["Да — стучать, кричать «Пожар!»", "Нет, быстрее выбежать"], correctIndex: 0 },
+                { text: "Выбежал из подъезда. Что дальше?", options: ["Стоять у входа и ждать", "Отойти на безопасное расстояние", "Побежать за родителями"], correctIndex: 1 },
+                { text: "Приехали пожарные. Твои действия?", options: ["Рассказать, где очаг и что горело", "Молчать / плакать", "Предложить помощь с рукавом"], correctIndex: 0 }
+            ]
+        },
+        {
+            id: 1,
+            name: "💧 Комната 2: ПОТОП (залитие квартиры)",
+            icon: "💧",
+            questions: [
+                { text: "Проснулся — вокруг вода, забыл закрыть кран. Первое действие?", options: ["Бежать к соседям", "Закрыть кран", "Начать снимать на видео"], correctIndex: 1 },
+                { text: "Кому звонить в первую очередь?", options: ["Родителям", "Аварийную службу / 112", "Водопроводчику из интернета"], correctIndex: 1 },
+                { text: "Электричество не отключили. Что делать безопасно?", options: ["Ходить босиком по воде", "Отключить автоматы в щитке, если это безопасно", "Включить фен, чтобы высушить пол"], correctIndex: 1 },
+                { text: "Что делать с техникой и вещами?", options: ["Поднять на возвышение, убрать из воды", "Оставить как есть", "Попытаться спасти только дорогое"], correctIndex: 0 },
+                { text: "Вода идёт в подъезд. Ты на 5-м этаже. Как уходить?", options: ["На лифте", "По лестнице пешком", "Ждать на крыше"], correctIndex: 1 },
+                { text: "Можно ли пользоваться водопроводной водой после затопления?", options: ["Да", "Нет — возможно загрязнение"], correctIndex: 1 }
+            ]
+        },
+        {
+            id: 2,
+            name: "⚠️ Комната 3: УТЕЧКА ГАЗА",
+            icon: "⚠️",
+            questions: [
+                { text: "Чувствуешь сильный запах газа на кухне. Первое действие?", options: ["Проверить спичкой", "Перекрыть газовый кран", "Убежать из дома сразу"], correctIndex: 1 },
+                { text: "Что делать с электроприборами?", options: ["Выключить все, ничего не включать", "Включить вентилятор", "Позвонить из дома по телефону"], correctIndex: 0 },
+                { text: "Можно ли открывать окна для проветривания?", options: ["Да — для проветривания", "Нет, усилит запах?"], correctIndex: 0 },
+                { text: "Куда звонить (после перекрытия крана)?", options: ["Родителям", "104 / 112 (газовая служба)", "В МЧС 101 — тоже правильно"], correctIndex: 1 },
+                { text: "Если сильно пахнет газом, что делать?", options: ["Остаться на кухне с тряпкой", "Выйти на улицу, дышать свежим воздухом"], correctIndex: 1 },
+                { text: "В подъезде можно нажимать кнопку звонка?", options: ["Да", "Нет, искра опасна"], correctIndex: 1 }
+            ]
+        },
+        {
+            id: 3,
+            name: "🌍 Комната 4: ЗЕМЛЕТРЯСЕНИЕ",
+            icon: "🌍",
+            questions: [
+                { text: "Толчки, люстра качается. 15 секунд на сборы. Что взять?", options: ["Документы, телефон, ключи", "Еду на неделю", "Игрушки"], correctIndex: 0 },
+                { text: "Во время сильных толчков в квартире на 9 этаже как действовать?", options: ["Бежать к лифту", "Встать в дверной проём / под стол подальше от окон", "Выпрыгнуть с балкона"], correctIndex: 1 },
+                { text: "Лестница переполнена людьми, паника. Как поступить?", options: ["Пробиваться локтями", "Не паниковать, двигаться организованно или временно остаться в квартире", "Кричать и бежать"], correctIndex: 1 },
+                { text: "Какое место в квартире самое безопасное?", options: ["У колонны / несущей стены", "У окна", "На кухне среди посуды"], correctIndex: 0 },
+                { text: "Выбрался на улицу. Куда идти?", options: ["К высоким зданиям", "На открытое место (пустырь, площадь)", "Домой за вещами"], correctIndex: 1 },
+                { text: "После толчков — твои первые действия?", options: ["Помочь другим и отойти от повреждённых зданий", "Фотографировать разрушения", "Быстро бежать к родителям"], correctIndex: 0 }
+            ]
+        },
+        {
+            id: 4,
+            name: "🚪 Комната 5: ОПАСНЫЕ ЛЮДИ (взлом / звонок в дверь)",
+            icon: "🚪",
+            questions: [
+                { text: "Ты один. Стук в дверь: незнакомый голос. Что делать?", options: ["Открыть сразу", "Посмотреть в глазок, никого не впускать", "Крикнуть «папа сейчас выйдет» — тоже верно"], correctIndex: 1 },
+                { text: "Человек представляется полицией. Твои действия?", options: ["Открыть, чтобы не спорить", "Позвонить 102 / 112 и уточнить"], correctIndex: 1 },
+                { text: "Лучший ответ незнакомцу через дверь", options: ["«Родители запретили открывать»", "Молчать", "«Я один, заходите»"], correctIndex: 0 },
+                { text: "Если пытаются взломать дверь, что делать?", options: ["Спрятаться в шкаф", "Позвонить 112, забаррикадироваться", "Выбежать в подъезд"], correctIndex: 1 }
+            ]
+        }
+    ];
+
+    // Состояние: для каждой комнаты -> массив ответов (индекс выбранного ответа, -1 если не отвечен)
+    let answersState = [];     // [комната][вопрос] = выбранный индекс
+    let roomCompleted = [];    // boolean: завершена ли комната (все вопросы отвечены)
+    let currentRoomIndex = 0;  // какая комната сейчас открыта для ответов
+
+    function initState() {
+        answersState = [];
+        roomCompleted = [];
+        for (let i = 0; i < questData.length; i++) {
+            const qLen = questData[i].questions.length;
+            answersState.push(new Array(qLen).fill(-1));
+            roomCompleted.push(false);
+        }
+        currentRoomIndex = 0;
+    }
+
+    // Подсчёт общего количества баллов (только правильные)
+    function computeTotalScore() {
+        let total = 0;
+        for (let r = 0; r < questData.length; r++) {
+            const questions = questData[r].questions;
+            for (let q = 0; q < questions.length; q++) {
+                const selected = answersState[r][q];
+                if (selected !== -1 && selected === questions[q].correctIndex) {
+                    total++;
+                }
+            }
+        }
+        return total;
+    }
+
+    // макс возможных баллов
+    function getMaxPossible() {
+        let max = 0;
+        for (let r = 0; r < questData.length; r++) {
+            max += questData[r].questions.length;
+        }
+        return max;
+    }
+
+    function getRank(score, maxPoints) {
+        const percent = (score / maxPoints) * 100;
+        if (score >= maxPoints * 0.9) return "🏆 Супер спасатель! Золотой уровень";
+        if (score >= maxPoints * 0.7) return "⭐ Опытный дежурный (серебро)";
+        if (score >= maxPoints * 0.5) return "📘 Знающий новобранец (повтори правила)";
+        return "⚠️ Срочно учить правила ОБЖ!";
+    }
+
+    function updateTopPanel() {
+        const score = computeTotalScore();
+        const maxPoints = getMaxPossible();
+        document.getElementById("totalScoreDisplay").innerText = `${score} / ${maxPoints}`;
+        const rank = getRank(score, maxPoints);
+        document.getElementById("rankDisplay").innerHTML = rank;
+    }
+
+    // Проверяем, все ли вопросы в комнате отвечены
+    function isRoomFullyAnswered(roomIdx) {
+        const roomAnswers = answersState[roomIdx];
+        for (let i = 0; i < roomAnswers.length; i++) {
+            if (roomAnswers[i] === -1) return false;
+        }
+        return true;
+    }
+
+    // После ответа на вопрос обновляем статус завершения комнаты и блокировку/разблокировку следующей
+    function updateRoomCompletionStatus(roomIdx) {
+        if (!roomCompleted[roomIdx] && isRoomFullyAnswered(roomIdx)) {
+            roomCompleted[roomIdx] = true;
+            // Если это не последняя комната, то разблокируем следующую (покажем кнопку перехода)
+            renderCurrentRoomView();
+        } else if (!isRoomFullyAnswered(roomIdx)) {
+            // если не все отвечены, то комната не завершена
+            if (roomCompleted[roomIdx]) roomCompleted[roomIdx] = false;
+            renderCurrentRoomView();
+        } else {
+            renderCurrentRoomView();
+        }
+    }
+
+    // Обработка выбора ответа
+    function selectAnswer(roomId, questId, selectedOptIdx) {
+        // нельзя менять ответы в уже пройденных комнатах? разрешим менять для гибкости, но комната может снова стать незавершенной
+        if (roomId < currentRoomIndex) {
+            // если комната уже пройдена и закрыта, не меняем (ранние комнаты можно менять только до перехода? сделаем: если комната уже закрыта и мы на более поздней, то ответы менять нельзя)
+            if (roomId < currentRoomIndex) return;
+        }
+        // если комната завершена, но она текущая и мы меняем ответ - сбросим статус завершения
+        if (roomCompleted[roomId] && roomId === currentRoomIndex) {
+            roomCompleted[roomId] = false;
+        }
+        answersState[roomId][questId] = selectedOptIdx;
+        updateTopPanel();
+        updateRoomCompletionStatus(roomId);
+    }
+
+    // отрисовка ТОЛЬКО текущей комнаты и кнопки далее (если комната завершена и не последняя)
+    function renderCurrentRoomView() {
+        const container = document.getElementById("roomsContainer");
+        container.innerHTML = "";
+
+        // Показываем только одну комнату - currentRoomIndex
+        const room = questData[currentRoomIndex];
+        const roomAnswers = answersState[currentRoomIndex];
+
+        const roomCard = document.createElement("div");
+        roomCard.className = "room-card";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "room-title";
+        titleDiv.innerHTML = `${room.icon} ${room.name}`;
+        roomCard.appendChild(titleDiv);
+
+        // проходим по вопросам комнаты
+        for (let q = 0; q < room.questions.length; q++) {
+            const qData = room.questions[q];
+            const selectedIdx = roomAnswers[q];
+            const isAnswered = (selectedIdx !== -1);
+            const isCorrect = (selectedIdx === qData.correctIndex);
+
+            const questionDiv = document.createElement("div");
+            questionDiv.className = "question";
+            const questionTextDiv = document.createElement("div");
+            questionTextDiv.className = "question-text";
+            questionTextDiv.innerHTML = `<span class="q-num">Вопрос ${q+1}</span> ${qData.text}`;
+            questionDiv.appendChild(questionTextDiv);
+
+            const optionsDiv = document.createElement("div");
+            optionsDiv.className = "options";
+
+            for (let optIdx = 0; optIdx < qData.options.length; optIdx++) {
+                const optText = qData.options[optIdx];
+                const btn = document.createElement("div");
+                btn.className = "option-btn";
+                btn.innerText = optText;
+
+                // подсветка, если вопрос уже отвечен
+                if (isAnswered) {
+                    if (optIdx === qData.correctIndex) {
+                        btn.classList.add("option-correct");
+                    } else if (optIdx === selectedIdx && optIdx !== qData.correctIndex) {
+                        btn.classList.add("option-wrong");
+                    }
+                    btn.classList.add("disabled-opt");
+                } else {
+                    btn.addEventListener("click", (function(r, qId, idx) {
+                        return function() { selectAnswer(r, qId, idx); };
+                    })(currentRoomIndex, q, optIdx));
+                }
+                optionsDiv.appendChild(btn);
+            }
+            questionDiv.appendChild(optionsDiv);
+            roomCard.appendChild(questionDiv);
+        }
+
+        container.appendChild(roomCard);
+
+        // Кнопка "Далее" если комната полностью пройдена и не последняя
+        if (roomCompleted[currentRoomIndex] && currentRoomIndex < questData.length - 1) {
+            const nextBtn = document.createElement("button");
+            nextBtn.innerText = "➡️ ПЕРЕЙТИ В СЛЕДУЮЩУЮ КОМНАТУ ⬅️";
+            nextBtn.className = "next-room-btn";
+            nextBtn.addEventListener("click", () => {
+                // переход к следующей комнате
+                if (currentRoomIndex + 1 < questData.length) {
+                    currentRoomIndex++;
+                    renderCurrentRoomView();
+                }
+            });
+            container.appendChild(nextBtn);
+        }
+
+        // Если текущая комната последняя И она завершена, показываем финальное модальное окно
+        if (roomCompleted[currentRoomIndex] && currentRoomIndex === questData.length - 1) {
+            showFinalModal();
+        }
+    }
+
+    function showFinalModal() {
+        const totalScore = computeTotalScore();
+        const maxPoints = getMaxPossible();
+        const rankText = getRank(totalScore, maxPoints);
+        const modal = document.getElementById("resultModal");
+        document.getElementById("modalScoreText").innerHTML = `🏅 Набрано баллов: ${totalScore} из ${maxPoints}`;
+        document.getElementById("modalRankText").innerHTML = `🏆 Звание: ${rankText}`;
+        modal.style.display = "flex";
+    }
+
+    function resetGame() {
+        initState();
+        currentRoomIndex = 0;
+        updateTopPanel();
+        renderCurrentRoomView();
+        // закрыть модалку если открыта
+        const modal = document.getElementById("resultModal");
+        if (modal) modal.style.display = "none";
+    }
+
+    // закрытие модалки и сброс
+    document.getElementById("closeModalBtn")?.addEventListener("click", () => {
+        resetGame();
+    });
+    document.getElementById("resetBtn")?.addEventListener("click", () => {
+        resetGame();
+    });
+    // нажатие на фон модалки - тоже сброс по желанию
+    window.addEventListener("click", (e) => {
+        const modal = document.getElementById("resultModal");
+        if (e.target === modal) {
+            resetGame();
+        }
+    });
+
+    // Инициализация
+    initState();
+    updateTopPanel();
+    renderCurrentRoomView();
+</script>
+</body>
+</html>
